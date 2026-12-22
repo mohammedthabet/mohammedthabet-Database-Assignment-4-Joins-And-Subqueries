@@ -267,3 +267,26 @@ GROUP BY
     DATENAME(MONTH, e.EnrolledAtUtc)
 HAVING COUNT(*) >= 20
 ORDER BY [Year], MonthNo;
+
+-- Task 15
+-- Course prices are unavailable in the provided database.
+;WITH OpenCourses AS
+(
+    SELECT
+        Code,
+        Title,
+        CAST(NULL AS DECIMAL(12, 2)) AS Price
+    FROM academic.Courses
+    WHERE IsActive = 1
+)
+SELECT
+    Code,
+    Title AS Course,
+    Price
+FROM OpenCourses
+WHERE Price > (
+    SELECT AVG(Price)
+    FROM OpenCourses
+    WHERE Price IS NOT NULL
+)
+ORDER BY Price DESC, Code;
