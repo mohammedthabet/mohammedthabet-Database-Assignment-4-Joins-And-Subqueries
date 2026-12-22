@@ -40,3 +40,20 @@ FROM [identity].StudentProfiles AS s
 INNER JOIN [identity].Users AS u
     ON s.UserId = u.Id
 ORDER BY s.AdmissionDate DESC, s.StudentNumber;
+
+-- Task 04
+-- Course prices are unavailable in the provided database.
+SELECT
+    c.Code,
+    c.Title AS Course,
+    c.CreditHours,
+    CAST(NULL AS DECIMAL(12, 2)) AS Price
+FROM academic.Courses AS c
+WHERE c.IsActive = 1
+    AND NOT EXISTS
+    (
+        SELECT 1
+        FROM content.CourseModules AS m
+        WHERE m.CourseId = c.Id
+    )
+ORDER BY c.CreditHours DESC, c.Title;
