@@ -121,3 +121,22 @@ INNER JOIN [identity].Users AS u
 INNER JOIN delivery.Sections AS sec
     ON e.SectionId = sec.Id
 ORDER BY e.FinalScore DESC, s.StudentNumber;
+
+-- Task 09
+SELECT
+    c.Title AS Course,
+    m.Title AS Module,
+    l.Title AS Lesson,
+    COALESCE(l.EstimatedMinutes, 0) AS Minutes,
+    CASE
+        WHEN m.Id IS NULL THEN 'Module Missing'
+        WHEN l.Id IS NULL THEN 'Lesson Missing'
+        WHEN l.IsPublished = 0 THEN 'Draft'
+        ELSE 'Ready'
+    END AS Status
+FROM academic.Courses AS c
+LEFT JOIN content.CourseModules AS m
+    ON c.Id = m.CourseId
+LEFT JOIN content.Lessons AS l
+    ON m.Id = l.ModuleId
+ORDER BY c.Title, m.SortOrder, l.SortOrder;
