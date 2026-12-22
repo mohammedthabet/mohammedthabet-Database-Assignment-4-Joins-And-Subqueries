@@ -57,3 +57,19 @@ WHERE c.IsActive = 1
         WHERE m.CourseId = c.Id
     )
 ORDER BY c.CreditHours DESC, c.Title;
+
+-- Task 05
+SELECT
+    s.StudentNumber AS StudentNo,
+    i.InvoiceNumber AS Invoice,
+    i.TotalAmount AS Total,
+    i.PaidAmount AS Paid,
+    i.TotalAmount - i.PaidAmount AS Remaining,
+    i.DueAtUtc AS DueUtc,
+    DATEDIFF(DAY, SYSUTCDATETIME(), i.DueAtUtc)
+        AS DaysUntilDue
+FROM finance.Invoices AS i
+INNER JOIN [identity].StudentProfiles AS s
+    ON i.StudentId = s.Id
+WHERE i.TotalAmount > i.PaidAmount
+ORDER BY Remaining DESC, i.InvoiceNumber;
