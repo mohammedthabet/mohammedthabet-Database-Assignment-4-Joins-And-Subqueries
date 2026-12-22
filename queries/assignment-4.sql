@@ -309,3 +309,33 @@ WHERE c.IsActive = 1
         ORDER BY CreditHours DESC
     )
 ORDER BY c.CreditHours DESC, Price DESC, c.Code;
+
+-- Task 17
+-- Course prices are unavailable in the provided database.
+;WITH OpenCourses AS
+(
+    SELECT
+        Code,
+        Title,
+        CreditHours,
+        CAST(NULL AS DECIMAL(12, 2)) AS Price
+    FROM academic.Courses
+    WHERE IsActive = 1
+)
+SELECT
+    Code,
+    Title AS Course,
+    CreditHours,
+    Price
+FROM OpenCourses
+WHERE Price =
+(
+    SELECT MAX(Price)
+    FROM OpenCourses
+    WHERE Price < (
+        SELECT MAX(Price)
+        FROM OpenCourses
+        WHERE Price IS NOT NULL
+    )
+)
+ORDER BY CreditHours DESC, Course, Code;
