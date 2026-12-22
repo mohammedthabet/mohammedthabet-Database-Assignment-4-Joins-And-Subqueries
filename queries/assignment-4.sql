@@ -339,3 +339,32 @@ WHERE Price =
     )
 )
 ORDER BY CreditHours DESC, Course, Code;
+
+-- Task 18
+-- Course prices are unavailable in the provided database.
+;WITH OpenCourses AS
+(
+    SELECT
+        DepartmentId,
+        Code,
+        Title,
+        CAST(NULL AS DECIMAL(12, 2)) AS Price
+    FROM academic.Courses
+    WHERE IsActive = 1
+)
+SELECT
+    UPPER(d.Name) AS Department,
+    c.Code,
+    c.Title AS Course,
+    c.Price
+FROM OpenCourses AS c
+INNER JOIN academic.Departments AS d
+    ON c.DepartmentId = d.Id
+WHERE c.Price =
+(
+    SELECT MAX(c2.Price)
+    FROM OpenCourses AS c2
+    WHERE c2.DepartmentId = c.DepartmentId
+        AND c2.Price IS NOT NULL
+)
+ORDER BY d.Name, c.Title, c.Code;
