@@ -290,3 +290,22 @@ WHERE Price > (
     WHERE Price IS NOT NULL
 )
 ORDER BY Price DESC, Code;
+
+-- Task 16
+-- Course prices are unavailable in the provided database.
+SELECT
+    c.Code,
+    c.Title AS Course,
+    c.CreditHours,
+    CAST(NULL AS DECIMAL(12, 2)) AS Price
+FROM academic.Courses AS c
+WHERE c.IsActive = 1
+    AND c.CreditHours IN
+    (
+        SELECT DISTINCT TOP (2)
+            CreditHours
+        FROM academic.Courses
+        WHERE IsActive = 1
+        ORDER BY CreditHours DESC
+    )
+ORDER BY c.CreditHours DESC, Price DESC, c.Code;
