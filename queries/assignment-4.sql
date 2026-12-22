@@ -73,3 +73,19 @@ INNER JOIN [identity].StudentProfiles AS s
     ON i.StudentId = s.Id
 WHERE i.TotalAmount > i.PaidAmount
 ORDER BY Remaining DESC, i.InvoiceNumber;
+
+-- Task 06
+SELECT
+    i.InvoiceNumber AS Invoice,
+    i.TotalAmount AS InvoiceTotal,
+    COALESCE(p.Amount, 0) AS Payment,
+    p.PaidAtUtc,
+    CASE
+        WHEN p.Id IS NULL THEN 'No Qualifying Payment'
+        ELSE 'Payment Recorded'
+    END AS Status
+FROM finance.Invoices AS i
+LEFT JOIN finance.Payments AS p
+    ON i.Id = p.InvoiceId
+    AND p.Amount >= 500
+ORDER BY i.InvoiceNumber, p.PaidAtUtc DESC;
