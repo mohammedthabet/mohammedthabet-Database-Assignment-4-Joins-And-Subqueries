@@ -215,3 +215,31 @@ WHERE c.IsActive = 1
 GROUP BY s.Id, c.Title, s.SectionCode, s.Capacity
 HAVING COUNT(*) >= 20
 ORDER BY OccupancyPercent DESC, s.SectionCode;
+
+-- Task 13
+SELECT
+    c.Code,
+    c.Title AS Course,
+    COUNT(*) AS Graded,
+    MAX(e.FinalScore) AS Highest,
+    MIN(e.FinalScore) AS Lowest,
+    CAST(AVG(e.FinalScore) AS DECIMAL(5, 2)) AS Average,
+    SUM(
+        CASE WHEN e.FinalScore >= c.PassingScore
+            THEN 1 ELSE 0 END
+    ) AS Passed,
+    SUM(
+        CASE WHEN e.FinalScore < c.PassingScore
+            THEN 1 ELSE 0 END
+    ) AS Failed
+FROM academic.Courses AS c
+INNER JOIN delivery.Sections AS s
+    ON c.Id = s.CourseId
+INNER JOIN delivery.Enrollments AS e
+    ON s.Id = e.SectionId
+WHERE c.IsActive = 1
+    AND e.FinalScore IS NOT NULL
+GROUP BY c.Id, c.Code, c.Title
+HAVING COUNT(*) >= 10
+    AND AVG(e.FinalScore) >= 85
+ORDER BY Average DESC, c.Code;
