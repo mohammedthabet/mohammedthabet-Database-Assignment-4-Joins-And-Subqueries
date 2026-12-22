@@ -104,3 +104,20 @@ INNER JOIN delivery.AcademicTerms AS t
     ON s.TermId = t.Id
 WHERE c.IsActive = 1
 ORDER BY t.StartDate DESC, Section;
+
+-- Task 08
+SELECT
+    s.StudentNumber AS StudentNo,
+    CONCAT(u.FirstName, ' ', u.LastName) AS FullName,
+    sec.SectionCode AS Section,
+    e.EnrolledAtUtc,
+    e.FinalScore,
+    COALESCE(e.FinalGrade, 'Pending') AS Grade
+FROM delivery.Enrollments AS e
+INNER JOIN [identity].StudentProfiles AS s
+    ON e.StudentId = s.Id
+INNER JOIN [identity].Users AS u
+    ON s.UserId = u.Id
+INNER JOIN delivery.Sections AS sec
+    ON e.SectionId = sec.Id
+ORDER BY e.FinalScore DESC, s.StudentNumber;
